@@ -43,9 +43,26 @@ UI.WindowManager.showWindowByName("MainWindow");
 
 如果需要把框架中的类直接挂到编辑器节点，建议在游戏项目的 `assets` 目录创建薄包装组件并继承框架类。Cocos Creator 通常能更稳定地扫描项目资源中的编辑器组件。
 
+## OPPO 桌面图标和通用能力
+
+`MiniGame.MiniHelper.common()` 提供以下 OPPO 适配。
+
+| 调用 | 行为 | 最低平台版本 |
+| --- | --- | --- |
+| `canAddShortcut()` | 检查当前宿主能否发起添加 | 1040 |
+| `addShortcut()` | 发起添加桌面图标的授权请求 | 1040 |
+| `checkShortcut()` | 查询是否已添加桌面图标 | 1044 |
+| `isStartupByShortcut()` | 查询本次是否从桌面图标启动 | 1139 |
+
+在玩家点击「添加到桌面」时调用 `addShortcut()`，由玩家确认授权。上述接口在当前宿主不支持时返回 `false`，查询或安装失败也返回 `false`。已安装状态与本次启动来源可以分别查询。[OPPO 桌面图标文档](https://ie-activity-cn.heytapimage.com/static/minigame/CN/docs/index.html#/develop/feature/install-shortcut)
+
+`getHotLaunchOptions()` 优先使用宿主的热启动快照，之后随 `onShow` 更新。显式调用 `login()` 后，`getUserInfo()` 可读取该次登录取得的 uid、昵称和头像。
+
+`reportEvent()` 在 OPPO 对应 `qg.reportMonitor`，最低平台版本为 1076。分别在资源开始加载、资源加载完成、主界面可交互、玩家点击开始按钮时上报 `load_res_begin`、`load_res_complete`、`game_scene`、`begin_click_btn`。每个阶段只上报一次，宿主只接收事件名称。[OPPO 数据上报文档](https://ie-activity-cn.heytapimage.com/static/minigame/CN/docs/index.html#/develop/feature/report-monitor)
+
 ## OPPO 原生模板广告
 
-MiniGame 提供激励视频、插屏、Banner 和原生模板四类广告接口；具体支持情况取决于平台，原生模板目前仅 OPPO 实现，其他平台调用时明确返回失败。
+MiniGame 提供激励视频、插屏、Banner、原生模板和原生自渲染 2.0 五类广告接口。原生模板和原生自渲染 2.0 目前由 OPPO 实现。
 
 ```ts
 import { MiniGame } from "cygnat-cc-framework";
@@ -73,6 +90,29 @@ ads.showNativeTemplateAd({ style: { width: 328 } }, {
 接口使用 OPPO 的 `qg.createCustomAd`，由 `show()` 自动请求加载。`style` 仅支持 `top`、`left`、`width`，单位 dp；高度由模板比例决定，不传样式时采用宿主默认布局。广告区域必须完整位于屏幕内，平台还会限制最小模板尺寸。相同样式复用实例，改变样式则销毁重建；展示请求未完成时再次展示返回正在播放错误，隐藏或销毁会取消该请求。
 
 展示成功回调只代表展示成功，不发放奖励。原生模板最低平台版本为 1094，左图右文竖版最低为 1103，业务应配置相应的 `minPlatformVersion`，并按官方建议将广告请求间隔控制在至少两秒。详见 [OPPO 官方原生模板广告文档](https://ie-activity-cn.heytapimage.com/static/minigame/CN/docs/index.html#/develop/ad/native-template-ad)。框架的 Node 回归不替代真机填充、布局和关闭验证。
+
+## OPPO 原生自渲染 2.0 广告
+
+在 OPPO 广告联盟申请自渲染 2.0 广告位。通过 `showNativeAdvanceAd` 传入广告位 ID 和可选布局，框架负责创建实例、加载素材、创建组件和展示。自定义广告按钮要求平台版本 1175 或以上。[OPPO 原生自渲染 2.0 文档](https://ie-activity-cn.heytapimage.com/static/minigame/CN/docs/index.html#/develop/ad/native-advance-ad)
+
+```ts
+import { MiniGame } from "cygnat-cc-framework";
+
+const closeAd = MiniGame.MiniHelper.ad().showNativeAdvanceAd({
+  adUnitId: "OPPO 自渲染广告位 ID",
+  style: { top: 100, left: 40, width: 480, height: 360 },
+}, {
+  success: () => console.log("广告已展示"),
+  fail: (code, message) => console.warn("广告展示失败", code, message),
+  onClose: () => console.log("用户已关闭广告"),
+});
+
+// 若页面提前离开，可调用 closeAd?.() 释放本次广告。
+```
+
+容器相对屏幕左上角定位，坐标和宽高使用 px。省略 `style` 时使用屏幕内居中的默认容器，宽高上限为 480 × 360 px。默认组件布局至少需要 228 × 240 px，容器须完整位于屏幕内。
+
+用户关闭、失败或超时时，框架会释放实例。加载和展示合计等待 15 秒。同一时间只允许一次展示，释放后可传入另一个广告位或尺寸再次调用。
 
 ## HarmonyOS NEXT 原生广告
 

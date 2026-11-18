@@ -1,4 +1,5 @@
 import { MiniErrorCode } from "../header";
+import type { IMiniShowNativeAdvanceAdOptions, MiniNativeAdvanceAdCallback } from "../interface/IMiniNativeAdvanceAds";
 import type {
     IMiniNativeTemplateAdsListener,
     IMiniShowNativeTemplateAdOptions,
@@ -298,6 +299,14 @@ export class BaseAds<T, B, C = any> implements IMiniRewardAds {
 
     public setNativeTemplateAdsListener(listener: IMiniNativeTemplateAdsListener): void {
         this._nativeTemplateListener = listener || null;
+    }
+
+    public showNativeAdvanceAd(
+        _options: IMiniShowNativeAdvanceAdOptions,
+        res?: MiniNativeAdvanceAdCallback,
+    ): (() => void) | undefined {
+        res?.fail?.(MiniErrorCode.AD_NOT_INIT.code, "当前平台不支持原生自渲染 2.0 广告");
+        return undefined;
     }
 
     showInterstitialAd(res?: { success?: () => void; fail?: (errCode: number, errMsg: string) => void }): void {

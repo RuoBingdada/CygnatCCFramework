@@ -13,6 +13,25 @@ declare namespace OppoMinigame {
         [key: string]: any;
     }
 
+    interface EnterOptions extends LaunchOptions {
+        type?: "hot" | "cold";
+        scene?: string;
+    }
+
+    interface CallbackOptions<T> {
+        success?: (result: T) => void;
+        fail?: (error: ErrorResult) => void;
+        complete?: () => void;
+    }
+
+    type MonitorEvent = "load_res_begin" | "load_res_complete" | "game_scene" | "begin_click_btn";
+
+    interface MonitorResult {
+        code: number;
+        msg: string;
+        type: MonitorEvent;
+    }
+
     interface ErrorResult {
         code?: number | string;
         msg?: string;
@@ -127,6 +146,12 @@ declare namespace OppoMinigame {
 
     interface QG {
         getLaunchOptionsSync?(): LaunchOptions;
+        getEnterOptionsSync?(): EnterOptions;
+        installShortcut?(options: CallbackOptions<void>): void;
+        hasShortcutInstalled?(options: CallbackOptions<boolean>): void;
+        isStartupByShortcut?(options: Omit<CallbackOptions<boolean>, "complete">): void;
+        reportMonitor?(event: MonitorEvent): void;
+        onReportMonitor?(callback: (result: MonitorResult) => void): void;
         onShow?(callback: (options: LaunchOptions) => void): void;
         onTouchStart?(callback: (data: any) => void): void;
         onTouchMove?(callback: (data: any) => void): void;
@@ -163,6 +188,9 @@ declare namespace OppoMinigame {
         createInterstitialAd?(options: { adUnitId: string }): InterstitialAd;
         createBannerAd?(options: CreateBannerAdOption): BannerAd;
         createCustomAd?(options: CreateCustomAdOption): CustomAd;
+        createNativeAdvanceAd?(
+            options: import("../interface/IMiniNativeAdvanceAds").MiniNativeAdvanceAdOptions,
+        ): import("../interface/IMiniNativeAdvanceAds").MiniNativeAdvanceAd;
     }
 }
 

@@ -27,6 +27,12 @@ export type {
 } from './interface/IMiniFeed';
 export { MiniRewardAdPlacement } from './interface/IMiniAds';
 export type {
+    IMiniNativeAdvanceAds,
+    IMiniShowNativeAdvanceAdOptions,
+    MiniNativeAdvanceAdCallback,
+    MiniNativeAdvanceAdRect,
+} from './interface/IMiniNativeAdvanceAds';
+export type {
     IMiniNativeTemplateAds,
     IMiniShowNativeTemplateAdOptions,
     IMiniNativeTemplateAdsListener,

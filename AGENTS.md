@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-CygnatCCFramework 是面向 Cocos Creator 的 TypeScript 游戏框架，当前包版本为 `0.3.13`。框架把常用能力按命名空间组织起来，提供核心工具、资源加载、事件、UI 窗口、小游戏平台适配、ECS 和网络请求等能力。
+CygnatCCFramework 是面向 Cocos Creator 的 TypeScript 游戏框架，当前包版本为 `0.3.15`。框架把常用能力按命名空间组织起来，提供核心工具、资源加载、事件、UI 窗口、小游戏平台适配、ECS 和网络请求等能力。
 
 运行时由宿主 Cocos Creator 提供 `cc` 与 `cc/env` 模块。仓库中的 `types/` 只提供编译期声明，不能当作 Node.js 运行时实现。发布包的入口是 `dist/header.js`，公开类型入口是 `dist/header.d.ts`。
 
@@ -125,10 +125,14 @@ npm run pack:check
 
 ## 当前状态与变更记忆
 
-基线日期：2026-09-23。当前分支为 `main`，包版本为 `0.3.14`。以下是最近已经落地、后续改动必须保留的行为：
+基线日期：2026-09-23。当前分支为 `main`，包版本为 `0.3.15`。以下是最近已经落地、后续改动必须保留的行为：
 
 | 日期 | 已落地行为 | 主要位置 | 已有验证 |
 | --- | --- | --- | --- |
+| 2026-11-18 | 随 `0.3.15` 提交 OPPO 桌面图标、热启动、登录资料、启动监控与原生自渲染 2.0 展示接口。自渲染在每次展示时接收广告位与布局，宿主实例由框架管理。 | OPPO 适配、Common 与广告公共接口、宿主声明、测试、README、设计与计划、包清单及锁文件 | `node --test --test-concurrency=1`（165 项）、全量 TypeScript、build、pack:check（681 个文件，版本 0.3.15）、`git diff --check`；OPPO 真机待验收 |
+| 2026-11-18 | OPPO 自渲染 2.0 只公开 `showNativeAdvanceAd({ adUnitId, style }, res?)`，每次传入广告位与可选布局。创建改为私有，取消专用初始化字段；展示返回可选的本次释放函数。版本为 `0.3.14`，尚未提交。 | `OppoAds.ts`、广告公共类型与索引、基类、README、专项测试与设计/计划 | 单入口回归先红后绿；Windows 默认并行 Node 访问冲突后，串行全量 165 项与全量类型检查通过，build、pack:check（681 文件）、根入口严格类型及 README 示例、`git diff --check` 通过；OPPO 真机待验收 |
+| 2026-11-18 | OPPO 自渲染 2.0 支持初始化传入广告位后提前创建，由统一展示入口加载、组合组件和展示，关闭或异常后释放。简单入口支持可选容器宽高，原工厂支持多个广告位与自定义组件。版本为 `0.3.14`，尚未提交。 | `OppoAds.ts`、广告公共配置和类型、基类、README、专项测试与设计/计划 | 四项托管回归先红后绿，`npm test`（166 项及全量类型）、build、pack:check（681 文件）、根入口严格类型及 README 示例、`git diff --check` 通过；OPPO 真机待验收 |
+| 2026-11-18 | OPPO 复用 Common 桌面图标能力并新增桌面启动查询，补齐热启动快照、显式登录资料和四个启动监控事件。新增原生自渲染 2.0 类型与带兜底的宿主工厂，支持按屏幕 px 设置容器宽高和自定义组件布局。版本为 `0.3.14`，尚未提交。 | `MiniGame/oppo/`、Common 与广告公共接口及基类、`MiniHelper.ts`、OPPO 宿主声明、专项与类型回归、README 和设计/计划 | 专项先红后绿，`npm test`（162 项及全量类型通过）、`npm run build`、临时 npm 缓存下 `npm run pack:check`（681 文件）、包根入口严格类型与 README 示例、声明复制、Markdown、`git diff --check`；OPPO 真机待验收 |
 | 2026-11-11 | 233 APK 在隐私同意后支持账号初始化、统一登录及宿主切号，变更通知只含代次和原因。Android 安装器可向原广告工程追加登录 AAR。SDK 超时保留旧回调的进程级归属，已登录 Activity 销毁时通知游戏失效。 | `MiniGame/apk233/`、`native/android-233/`、`scripts/install-apk233-ads.mjs`、`docs/apk233-account.md` | `npm test` 154 项及类型通过，`npm run build`、`npm run pack:check`、`git diff --check`。官方 v3.2.24 AAR 签名编译、JVM 超时、切号及生命周期模拟、真实 Creator 3.8.5 模板安装和官方 AAR Manifest 合并通过。真机待验收。 |
 | 2026-11-10 | 新增 233 APK Android 接线安装器，提供预演、安装和状态检查，随框架版本 `0.3.13` 交付。标准 Creator 3.8.5 模板接线可随项目保留并复用。 | `scripts/install-apk233-ads.mjs`、`tests/apk233-installer.test.mjs`、`docs/apk233-ads.md` | `npm test`、构建、包清单及差异检查通过。用真实 Creator 3.8.5 模板和官方 AAR 验证首次安装、检查和重复执行。 |
 | 2026-11-10 | 新增 233 乐园 Android APK 渠道。广告沿用框架统一入口，通用能力走 Base，Banner 需显式配置。 | `Core/engine/Platform.ts`、`MiniGame/apk233/`、`native/android-233/`、`docs/apk233-ads.md` | `npm test` 138 项及类型检查、`npm run build`、`npm run pack:check`、`git diff --check`。官方 v1.1.1 AAR 签名编译与 JVM 生命周期模拟通过，真机实播待验收。 |

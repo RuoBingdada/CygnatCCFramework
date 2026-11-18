@@ -239,6 +239,10 @@ export class BaseCommon implements IMiniCommon {
         return false;
     }
 
+    public async isStartupByShortcut(): Promise<boolean> {
+        return false;
+    }
+
     public async canAddGameCenterToMyApps(): Promise<boolean> {
         return false;
     }

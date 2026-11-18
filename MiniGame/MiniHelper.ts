@@ -20,6 +20,7 @@ import { BytedancePay } from "./bytedance/BytedancePay";
 import { OppoAds } from "./oppo/OppoAds";
 import { OppoCommon } from "./oppo/OppoCommon";
 import { IMiniRewardAds } from "./interface/IMiniAds";
+import type { IMiniNativeAdvanceAds } from "./interface/IMiniNativeAdvanceAds";
 import type { IMiniNativeTemplateAds } from "./interface/IMiniNativeTemplateAds";
 import { HarmonyAds } from "./harmony/HarmonyAds";
 import { HarmonyCommon } from "./harmony/HarmonyCommon";
@@ -31,15 +32,20 @@ import { WechatAds } from "./wechat/WechatAds";
 import { WechatCommon } from "./wechat/WechatCommon";
 import { WechatPay } from "./wechat/WechatPay";
 
+type BuiltinMiniCommon = IMiniCommon & Required<Pick<IMiniCommon,
+    "navigateToMiniProgram" | "createPageManager" | "getSystemInfo" | "isStartupByShortcut"
+>>;
+type BuiltinMiniAds = IMiniRewardAds & IMiniNativeTemplateAds & IMiniNativeAdvanceAds;
+
 export class MiniHelper {
     /** 基础数据 */
-    private static _common: IMiniCommon = null;
+    private static _common: BuiltinMiniCommon = null;
     /** 广告 */
-    private static _ad: IMiniRewardAds = null;
+    private static _ad: BuiltinMiniAds = null;
     /** 支付 */
     private static _pay: IMiniPay = null;
 
-    public static common<T extends IMiniCommon>(): T & Required<Pick<IMiniCommon, "navigateToMiniProgram" | "createPageManager" | "getSystemInfo">> {
+    public static common<T extends IMiniCommon>(): T & BuiltinMiniCommon {
         if (!this._common) {
             if (Platform.isApk233) {
                 this._common = new Apk233Common();
@@ -61,10 +67,10 @@ export class MiniHelper {
                 this._common = new BaseCommon();
             }
         }
-        return this._common as T & Required<Pick<IMiniCommon, "navigateToMiniProgram" | "createPageManager" | "getSystemInfo">>;
+        return this._common as T & BuiltinMiniCommon;
     }
 
-    public static ad<T extends IMiniRewardAds>(): T & IMiniNativeTemplateAds {
+    public static ad<T extends IMiniRewardAds>(): T & BuiltinMiniAds {
         if (!this._ad) {
             if (Platform.isApk233) {
                 this._ad = new Apk233Ads();
@@ -86,7 +92,7 @@ export class MiniHelper {
                 this._ad = new BaseAds<any,any>();
             }
         }
-        return this._ad as T & IMiniNativeTemplateAds;
+        return this._ad as T & BuiltinMiniAds;
     }
 
     public static pay<T extends IMiniPay>(): T {

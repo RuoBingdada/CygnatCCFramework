@@ -5,6 +5,7 @@
  */
 
 import type { IMiniNativeTemplateAds } from "./IMiniNativeTemplateAds";
+import type { IMiniNativeAdvanceAds } from "./IMiniNativeAdvanceAds";
 
 /** 激励广告位。Default 用于兼容旧业务。 */
 export enum MiniRewardAdPlacement {
@@ -90,7 +91,7 @@ export interface IMiniBannerAds {
 }
 
 /** 广告聚合接口；模板能力保持可选，以兼容旧的自定义适配器。 */
-export interface IMiniRewardAds extends IMiniBannerAds, Partial<IMiniNativeTemplateAds> {
+export interface IMiniRewardAds extends IMiniBannerAds, Partial<IMiniNativeTemplateAds & IMiniNativeAdvanceAds> {
     /**
      * 广告初始化。
      *

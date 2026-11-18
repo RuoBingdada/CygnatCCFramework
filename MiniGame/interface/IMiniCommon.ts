@@ -295,14 +295,17 @@ export interface IMiniCommon {
     /** 打开侧边栏（仅抖音支持） */
     openSidebar(): Promise<boolean>;
 
-    /** 是否支持添加小游戏快捷方式到手机桌面（仅 Bilibili、快手、抖音支持） */
+    /** 是否支持添加小游戏快捷方式到手机桌面（Bilibili、快手、抖音、OPPO 等）。 */
     canAddShortcut(): boolean;
 
-    /** 添加小游戏快捷方式到手机桌面（仅 Bilibili、快手、抖音支持，调用前可先判断 canAddShortcut） */
+    /** 添加小游戏快捷方式到手机桌面，调用前可先判断 canAddShortcut。 */
     addShortcut(): Promise<boolean>;
 
-    /** 检查小游戏快捷方式是否已添加到手机桌面（仅 Bilibili、快手、抖音 Android 支持） */
+    /** 检查小游戏快捷方式是否已添加到手机桌面。 */
     checkShortcut(): Promise<boolean>;
+
+    /** 判断本次是否由桌面图标启动。当前 OPPO 支持，失败或不支持时返回 false。 */
+    isStartupByShortcut?(): Promise<boolean>;
 
     /** 判断游戏中心是否能够添加到支付宝首页（仅支付宝支持，基础库 2.1.57 或更高版本） */
     canAddGameCenterToMyApps(): Promise<boolean>;
@@ -316,6 +319,7 @@ export interface IMiniCommon {
      * - 微信：wx.reportEvent，data 的 value 仅支持字符串与整数（bool 转 'true'/'false'，小数转整数）
      * - 抖音：tt.reportAnalytics
      * - Bilibili：bl.reportEvent，仅支持数字事件码（event 需传如 "3001"），不支持 data
+     * - OPPO：仅支持四个启动监控事件，每个阶段只上报一次，不传 data
      * - 快手：不支持，空实现
      */
     reportEvent(event: string, data?: { [key: string]: any }): void;
